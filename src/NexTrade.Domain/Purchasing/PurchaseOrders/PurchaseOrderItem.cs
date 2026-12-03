@@ -15,6 +15,8 @@ public sealed class PurchaseOrderItem : Entity
     public decimal TaxAmount { get; private set; }
     public decimal LineTotal { get; private set; }
 
+    public decimal ReceivedQuantity { get; private set; }
+
     private PurchaseOrderItem() { }
 
     private PurchaseOrderItem(
@@ -71,6 +73,19 @@ public sealed class PurchaseOrderItem : Entity
             unitCost,
             discountAmount,
             taxAmount);
+    }
+
+    internal Result<Updated> RegisterAcceptedQuantity(decimal quantity)
+{
+        if (quantity < 0)
+            return PurchaseOrderItemErrors.InvalidReceivedQuantity;
+
+        if (ReceivedQuantity + quantity > OrderedQuantity)
+            return PurchaseOrderItemErrors.ReceivedQuantityExceedsOrdered;
+
+        ReceivedQuantity += quantity;
+
+        return Result.Updated;
     }
 
     private void CalculateLineTotal()

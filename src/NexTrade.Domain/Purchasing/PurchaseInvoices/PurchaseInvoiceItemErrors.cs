@@ -9,6 +9,10 @@ public static class PurchaseInvoiceItemErrors
             "PurchaseInvoiceItem_PurchaseOrderItem_Required",
             "A purchase order item is required.");
 
+    public static Error AllocationNotFound =>
+        Error.NotFound(
+            "PurchaseInvoiceItem_Allocation_Not_Found",
+            "Receipt allocation was not found.");
     public static Error InvalidQuantity =>
         Error.Validation(
             "PurchaseInvoiceItem_Invalid_Quantity",

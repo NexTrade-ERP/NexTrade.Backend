@@ -73,4 +73,19 @@ public static class PurchaseOrderErrors
         Error.NotFound(
             "PurchaseOrder_Not_Found",
             "Purchase order was not found.");
+
+    public static Error CannotReceive =>
+    Error.Conflict(
+        "PurchaseOrder_Cannot_Receive",
+        "Only approved or partially received purchase orders can receive goods.");
+
+    public static Error PurchaseOrderItemNotFound =>
+        Error.NotFound(
+            "PurchaseOrder_Item_Not_Found",
+            "Purchase order item was not found.");
+
+    public static Error InvalidReceivedQuantities =>
+        Error.Validation(
+            "PurchaseOrder_Invalid_Received_Quantities",
+            "Received quantities are invalid.");
 }

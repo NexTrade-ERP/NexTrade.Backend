@@ -181,4 +181,34 @@ public sealed class PurchaseInvoice : AuditableEntity
 
         TotalAmount = Subtotal + TaxAmount;
     }
+
+    public Result<Updated> AddReceiptAllocation(
+        Guid invoiceItemId,
+        PurchaseInvoiceItemReceiptAllocation allocation)
+    {
+        if (Status != PurchaseInvoiceStatus.Draft)
+            return PurchaseInvoiceErrors.CannotModify;
+
+        var item = _items.FirstOrDefault(x => x.Id == invoiceItemId);
+
+        if (item is null)
+            return PurchaseInvoiceItemErrors.NotFound;
+
+        return item.AddReceiptAllocation(allocation);
+    }
+
+    public Result<Updated> RemoveReceiptAllocation(
+        Guid invoiceItemId,
+        Guid allocationId)
+    {
+        if (Status != PurchaseInvoiceStatus.Draft)
+            return PurchaseInvoiceErrors.CannotModify;
+
+        var item = _items.FirstOrDefault(x => x.Id == invoiceItemId);
+
+        if (item is null)
+            return PurchaseInvoiceItemErrors.NotFound;
+
+        return item.RemoveReceiptAllocation(allocationId);
+    }
 }

@@ -9,6 +9,12 @@ public static class PurchaseReturnErrors
             "PurchaseReturn.SupplierRequired",
             "Supplier is required.");
 
+
+    public static readonly Error InvalidId =
+        Error.Validation(
+            "PurchaseReturn.InvalidId",
+            "Purchase return item ID is required.");
+
     public static readonly Error PurchaseOrderRequired =
         Error.Validation(
             "PurchaseReturn.PurchaseOrderRequired",

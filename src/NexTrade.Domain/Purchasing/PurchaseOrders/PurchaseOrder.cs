@@ -216,6 +216,58 @@ public sealed class PurchaseOrder : AuditableEntity
                Status == PurchaseOrderStatus.Rejected;
     }
 
+
+    public Result<Updated> RegisterAcceptedQuantities(
+    IReadOnlyDictionary<Guid, decimal> acceptedQuantities)
+    {
+        if (Status != PurchaseOrderStatus.Approved &&
+            Status != PurchaseOrderStatus.PartiallyReceived)
+        {
+            return PurchaseOrderErrors.CannotReceive;
+        }
+
+        if (acceptedQuantities is null ||
+            acceptedQuantities.Count == 0 ||
+            acceptedQuantities.Any(x =>
+                x.Key == Guid.Empty || x.Value < 0))
+        {
+            return PurchaseOrderErrors.InvalidReceivedQuantities;
+        }
+
+        // Validate all items first, before modifying anything.
+        foreach (var entry in acceptedQuantities)
+        {
+            var item = _items.FirstOrDefault(x => x.Id == entry.Key);
+
+            if (item is null)
+                return PurchaseOrderErrors.PurchaseOrderItemNotFound;
+
+            if (item.ReceivedQuantity + entry.Value > item.OrderedQuantity)
+                return PurchaseOrderItemErrors.ReceivedQuantityExceedsOrdered;
+        }
+
+        // Apply quantities only after all validations pass.
+        foreach (var entry in acceptedQuantities)
+        {
+            var item = _items.First(x => x.Id == entry.Key);
+
+            var result = item.RegisterAcceptedQuantity(entry.Value);
+
+            if (result.IsError)
+                return result;
+        }
+
+        if (_items.All(x => x.ReceivedQuantity == x.OrderedQuantity))
+        {
+            Status = PurchaseOrderStatus.FullyReceived;
+        }
+        else if (_items.Any(x => x.ReceivedQuantity > 0))
+        {
+            Status = PurchaseOrderStatus.PartiallyReceived;
+        }
+
+        return Result.Updated;
+    }
     private void RecalculateTotals()
     {
         Subtotal = _items.Sum(x =>

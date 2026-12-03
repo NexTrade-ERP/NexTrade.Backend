@@ -66,7 +66,7 @@ public sealed class PurchaseInvoiceItem : Entity
             taxAmount);
     }
 
-    public Result<Updated> AddReceiptAllocation(
+    internal Result<Updated> AddReceiptAllocation(
         PurchaseInvoiceItemReceiptAllocation allocation)
     {
         if (allocation is null)
@@ -83,8 +83,21 @@ public sealed class PurchaseInvoiceItem : Entity
 
         return Result.Updated;
     }
+    
+    internal Result<Updated> RemoveReceiptAllocation(Guid allocationId)
+    {
+        var allocation = _receiptAllocations
+            .FirstOrDefault(x => x.Id == allocationId);
 
-    public Result<Updated> ValidateAllocations()
+        if (allocation is null)
+            return PurchaseInvoiceItemErrors.AllocationNotFound;
+
+        _receiptAllocations.Remove(allocation);
+
+        return Result.Updated;
+    }
+
+    internal Result<Updated> ValidateAllocations()
     {
         if (_receiptAllocations.Count == 0)
             return PurchaseInvoiceItemErrors.EmptyAllocations;

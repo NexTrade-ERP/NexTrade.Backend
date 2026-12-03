@@ -33,4 +33,14 @@ public static class PurchaseOrderItemErrors
         Error.NotFound(
             "PurchaseOrderItem_Not_Found",
             "Purchase order item was not found.");
+
+    public static Error InvalidReceivedQuantity =>
+    Error.Validation(
+        "PurchaseOrder_Invalid_Received_Quantity",
+        "Received quantity cannot be negative.");
+
+    public static Error ReceivedQuantityExceedsOrdered =>
+        Error.Conflict(
+            "PurchaseOrder_Received_Quantity_Exceeds_Ordered",
+            "Received quantity cannot exceed ordered quantity.");
 }

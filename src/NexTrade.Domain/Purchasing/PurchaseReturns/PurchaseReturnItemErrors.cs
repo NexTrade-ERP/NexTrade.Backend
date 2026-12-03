@@ -9,6 +9,11 @@ public static class PurchaseReturnItemErrors
         Error.Validation(
             "PurchaseReturnItem.GoodsReceiptItemRequired",
             "Goods receipt item is required.");
+    
+    public static readonly Error InvalidId =
+        Error.Validation(
+            "PurchaseReturnItem.InvalidId",
+            "Purchase return item ID is required.");
 
     public static readonly Error InvalidQuantity =
         Error.Validation(

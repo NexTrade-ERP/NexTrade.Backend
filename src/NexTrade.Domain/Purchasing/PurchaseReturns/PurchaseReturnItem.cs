@@ -20,10 +20,11 @@ public sealed class PurchaseReturnItem : Entity
     }
 
     private PurchaseReturnItem(
+        Guid id,
         Guid goodsReceiptItemId,
         decimal returnedQuantity,
         decimal unitCost,
-        string returnReason)
+        string returnReason):base(id)
     {
         GoodsReceiptItemId = goodsReceiptItemId;
         ReturnedQuantity = returnedQuantity;
@@ -34,11 +35,16 @@ public sealed class PurchaseReturnItem : Entity
     }
 
     public static Result<PurchaseReturnItem> Create(
+        Guid id,
         Guid goodsReceiptItemId,
         decimal returnedQuantity,
         decimal unitCost,
         string returnReason)
     {
+
+        if (id == Guid.Empty)
+            return PurchaseReturnItemErrors.InvalidId;
+
         if (goodsReceiptItemId == Guid.Empty)
             return PurchaseReturnItemErrors.GoodsReceiptItemRequired;
 
@@ -52,6 +58,7 @@ public sealed class PurchaseReturnItem : Entity
             return PurchaseReturnItemErrors.InvalidReturnReason;
 
         var item = new PurchaseReturnItem(
+            id,
             goodsReceiptItemId,
             returnedQuantity,
             unitCost,

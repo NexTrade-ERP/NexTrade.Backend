@@ -35,12 +35,13 @@ public sealed class PurchaseReturn : AuditableEntity
     }
 
     private PurchaseReturn(
+        Guid id,
         Guid supplierId,
         Guid purchaseOrderId,
         string returnNumber,
         DateTime returnDate,
         string returnReason,
-        string? notes)
+        string? notes) : base(id)
     {
         SupplierId = supplierId;
         PurchaseOrderId = purchaseOrderId;
@@ -52,6 +53,7 @@ public sealed class PurchaseReturn : AuditableEntity
     }
 
     public static Result<PurchaseReturn> Create(
+        Guid id,
         Guid supplierId,
         Guid purchaseOrderId,
         string returnNumber,
@@ -59,6 +61,9 @@ public sealed class PurchaseReturn : AuditableEntity
         string returnReason,
         string? notes = null)
     {
+        if (id == Guid.Empty)
+            return PurchaseReturnItemErrors.InvalidId;
+
         if (supplierId == Guid.Empty)
             return PurchaseReturnErrors.SupplierRequired;
 
@@ -75,6 +80,7 @@ public sealed class PurchaseReturn : AuditableEntity
             return PurchaseReturnErrors.ReturnReasonRequired;
 
         var purchaseReturn = new PurchaseReturn(
+            id,
             supplierId,
             purchaseOrderId,
             returnNumber.Trim(),
@@ -101,6 +107,7 @@ public sealed class PurchaseReturn : AuditableEntity
         }
 
         var itemResult = PurchaseReturnItem.Create(
+            Guid.NewGuid(),
             goodsReceiptItemId,
             returnedQuantity,
             unitCost,
